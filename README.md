@@ -6,7 +6,7 @@ NixOS and nix-darwin host configurations managed with flakes and Home Manager.
 
 | Host | Platform | Selected profiles |
 | --- | --- | --- |
-| `hxtn` | `x86_64-linux` | `nixos.base`, `nixos.workstation`, `nixos.personal`, `nixos.gaming`, `nixos.plasma`, `nixos.deskflowServer`, `nixos.remoteAccess` |
+| `hxtn` | `x86_64-linux` | `nixos.base`, `nixos.workstation`, `nixos.personal`, `nixos.gaming`, `nixos.plasma`, `nixos.deskflowServer`, `nixos.remoteAccess`, `nixos.hxtn` |
 | `mac-mini` | `aarch64-darwin` | `darwin.base`, `darwin.workstation`, `darwin.personal` |
 | `macbook-pro` | `aarch64-darwin` | `darwin.base`, `darwin.workstation` |
 
@@ -19,22 +19,26 @@ selected by any host.
   import-tree.
 - Every `.nix` file under `modules/` is loaded as a peer flake-parts module.
 - Feature modules contribute NixOS, nix-darwin, or Home Manager configuration
-  to the profiles declared in `modules/core/options.nix`.
+  to the profiles declared in `modules/options.nix`.
 - Files under `modules/hosts/` construct host outputs by selecting system
   profiles. Those system profiles import the required Home Manager profiles.
 - Host-local feature files contribute to `nixos.hxtn`, declared and selected
   in `modules/hosts/hxtn/hxtn.nix`.
-- Generated hardware configuration lives outside the discovery tree in
-  `hardware/hxtn.nix` and is explicitly imported by the host.
+- Hardware settings live alongside other host features in
+  `modules/hosts/hxtn/hardware.nix`, contributing to the same `nixos.hxtn` profile.
 
 The folders organise responsibilities; they do not select profiles:
 
 ```text
 modules/
-  core/       # Platform foundations, package managers, remote access, formatter
-  programs/   # Applications and command-line tools, with their configuration
-  desktop/    # Desktop environments, input, audio, graphics, fonts, gaming
-  hosts/      # Machine identity, profile selection, and device features
+  options.nix          # Shared profile declarations
+  nixos.nix            # NixOS profile wiring and foundations
+  darwin.nix           # macOS profile wiring and foundations
+  home.nix             # Shared Home Manager foundations
+  formatter.nix
+  unstable-overlay.nix
+  features/            # Reusable capabilities, installations, and settings
+  hosts/               # Machine selection, hardware, and device features
 ```
 
 Put reusable behavior in a feature module and assign it to the narrowest
@@ -45,7 +49,7 @@ only when it represents a capability that hosts need to select independently.
 Profile membership lives inside feature files, not in their filenames or folders:
 `firefox.nix` contributes to `nixos.workstation`, and `hxtn` selects that profile.
 There is no catch-all `workstation.nix`. Small platform settings such as NetworkManager
-and nix-ld live in `core/nixos.nix`; they do not need separate feature files.
+and nix-ld live in `nixos.nix`; they do not need separate feature files.
 Each program owns its installation and settings in its feature file, including
 Homebrew casks, App Store installs, and required taps. A file containing only an
 installation declaration is fine. `homebrew.nix` owns shared Homebrew behavior.
@@ -109,14 +113,14 @@ side changes the tracked file. Declarative files that applications do not
 rewrite remain backed by the Nix store.
 
 Deskflow's application settings and generated server layout are intentionally
-mutable tracked files under `modules/programs/deskflow/`. TLS keys, certificates, and
+mutable tracked files under `modules/features/deskflow/`. TLS keys, certificates, and
 trusted fingerprints remain untracked runtime state. On Wayland, Deskflow still
 requires `wl-clipboard`; remove that package and its `wlClipboard` setting once
 Deskflow uses portal clipboard support.
 
 Alacritty overrides `LC_ALL` because it exports the macOS system locale into
 every shell it spawns, which SSH then forwards to hosts that lack that locale.
-Remove the `LC_ALL` and `LANG` entries from `modules/programs/alacritty/alacritty.toml`
+Remove the `LC_ALL` and `LANG` entries from `modules/features/alacritty/alacritty.toml`
 once Alacritty stops setting `LC_ALL` on macOS.
 
 The unselected Hyprland profile pins a matching Hyprland/XDPH pair to provide

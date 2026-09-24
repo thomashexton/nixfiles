@@ -4,7 +4,7 @@
     {
       xdg.configFile."ghostty/config" = {
         force = true;
-        source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/nixfiles/modules/programs/ghostty/config";
+        source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/nixfiles/modules/features/ghostty/config";
       };
     };
 

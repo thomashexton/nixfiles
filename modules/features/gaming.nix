@@ -58,7 +58,7 @@
 
       xdg.configFile."MangoHud/hxtn-mangohud.conf" = {
         force = true;
-        source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/nixfiles/modules/desktop/mangohud.conf";
+        source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/nixfiles/modules/features/mangohud.conf";
       };
     };
 }

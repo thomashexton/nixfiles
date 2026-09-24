@@ -7,7 +7,7 @@
     {
       home.file.".config/karabiner/karabiner.json" = {
         force = true;
-        source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/nixfiles/modules/programs/karabiner/karabiner.json";
+        source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/nixfiles/modules/features/karabiner/karabiner.json";
       };
     };
 }

@@ -23,7 +23,6 @@
       config.nixos.deskflowServer
       config.nixos.remoteAccess
       config.nixos.hxtn
-      ../../../hardware/hxtn.nix
       (
         { pkgs, ... }:
         {

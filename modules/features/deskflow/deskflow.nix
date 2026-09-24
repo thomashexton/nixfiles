@@ -24,12 +24,12 @@
         {
           xdg.configFile."Deskflow/Deskflow.conf" = {
             force = true;
-            source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/nixfiles/modules/programs/deskflow/Deskflow.conf";
+            source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/nixfiles/modules/features/deskflow/Deskflow.conf";
           };
 
           xdg.configFile."Deskflow/deskflow-server.conf" = {
             force = true;
-            source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/nixfiles/modules/programs/deskflow/deskflow-server.conf";
+            source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/nixfiles/modules/features/deskflow/deskflow-server.conf";
           };
         };
 

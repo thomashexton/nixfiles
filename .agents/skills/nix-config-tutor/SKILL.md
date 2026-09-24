@@ -12,8 +12,8 @@ Build durable, operational understanding through active recall against the live 
 1. Locate the repository root containing `flake.nix` and `modules/`. Ask for the path only if it cannot be discovered safely.
 2. Inspect the current code before testing repository-specific facts. Start with the relevant subset of:
    - `flake.nix`
-   - `modules/core/options.nix`
-   - `modules/core/darwin.nix`, `nixos.nix`, and `home.nix`
+   - `modules/options.nix`
+   - `modules/darwin.nix`, `nixos.nix`, and `home.nix`
    - `modules/hosts/`
    - the feature module involved in the question
 3. Treat code as the source of truth and documentation as supporting material. Do not rely on remembered profile lists or stale architecture descriptions.
@@ -62,7 +62,7 @@ Pay special attention to distinctions that are easy to blur:
 
 - File discovery is not profile selection or evaluation order.
 - A profile namespace is not a profile, and a contribution is not a selection.
-- `core/options.nix` declares allowed shared profile names; feature modules contribute to them; hosts select system profiles.
+- `options.nix` declares allowed shared profile names; feature modules contribute to them; hosts select system profiles.
 - A system profile importing a `home.*` profile is a separate evaluation layer.
 - Open host-output maps such as `darwinConfigurations.<hostname>` serve a different purpose from shared profile registries.
 
