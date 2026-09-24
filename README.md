@@ -26,6 +26,16 @@ selected by any host.
 - Host-local files beginning with `_` are imported explicitly by their host.
   For `hxtn`, these contain hardware, audio tuning, keyboard mapping, and Swiftpoint.
 
+The folders organise responsibilities; they do not select profiles:
+
+```text
+modules/
+  core/       # Platform foundations, package managers, remote access, formatter
+  programs/   # Applications and command-line tools, with their configuration
+  desktop/    # Desktop environments, input, audio, graphics, fonts, gaming
+  hosts/      # Machine identity, profile selection, and hardware helpers
+```
+
 Put reusable behavior in a feature module and assign it to the narrowest
 existing profile that needs it. Keep host identity, state versions, boot
 configuration, and hardware-specific values in the host module. Add a profile
@@ -98,14 +108,14 @@ side changes the tracked file. Declarative files that applications do not
 rewrite remain backed by the Nix store.
 
 Deskflow's application settings and generated server layout are intentionally
-mutable tracked files under `modules/deskflow/`. TLS keys, certificates, and
+mutable tracked files under `modules/programs/deskflow/`. TLS keys, certificates, and
 trusted fingerprints remain untracked runtime state. On Wayland, Deskflow still
 requires `wl-clipboard`; remove that package and its `wlClipboard` setting once
 Deskflow uses portal clipboard support.
 
 Alacritty overrides `LC_ALL` because it exports the macOS system locale into
 every shell it spawns, which SSH then forwards to hosts that lack that locale.
-Remove the `LC_ALL` and `LANG` entries from `modules/alacritty/alacritty.toml`
+Remove the `LC_ALL` and `LANG` entries from `modules/programs/alacritty/alacritty.toml`
 once Alacritty stops setting `LC_ALL` on macOS.
 
 The unselected Hyprland profile pins a matching Hyprland/XDPH pair to provide

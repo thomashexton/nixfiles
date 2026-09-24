@@ -16,7 +16,7 @@
     {
       xdg.configFile."alacritty/alacritty.toml" = {
         force = true;
-        source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/nixfiles/modules/alacritty/alacritty.toml";
+        source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/nixfiles/modules/programs/alacritty/alacritty.toml";
       };
 
       # "buttonless" is macOS-only; isolate it so the shared live config stays portable.

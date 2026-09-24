@@ -23,6 +23,19 @@ features, and host constructors are discovered together. Host-local files such a
 `modules/hosts/hxtn/_hardware-configuration.nix` and `_audio.nix` are skipped by
 import-tree and imported explicitly by the `hxtn` host constructor.
 
+## When to use an underscore
+
+Use a normal filename for a top-level feature module, for example
+`programs/firefox.nix`, which contributes to `nixos.workstation`.
+Use `_` for a helper that must be imported explicitly into another module layer.
+For example, `core/_mouse.nix` directly sets `services.libinput` and is imported
+inside `nixos.workstation` in `core/nixos.nix`. Loading it automatically at the
+flake-parts layer would put NixOS options in the wrong module system.
+
+The underscore is an import-tree convention, not Nix syntax, and does not mean
+new, private, disabled, or host-specific. A helper only takes effect when its
+explicit importer is selected. Non-Nix assets such as JSON need no underscore.
+
 ## Selection
 
 `modules/core/options.nix` declares the permitted `darwin.*`, `nixos.*`, and
@@ -46,7 +59,9 @@ example, does not implicitly select `darwin.base`.
 ## Placing changes
 
 - Add reusable application or service behavior to a feature module under
-  `modules/`, then contribute it to the profiles that need it.
+  `modules/programs/`, then contribute it to the profiles that need it.
+- Put shared desktop capabilities in `modules/desktop/` and platform foundations
+  in `modules/core/`.
 - Change a host's selected capabilities in its file under `modules/hosts/`.
 - Keep machine identity, boot, hardware, and state-version values in the host
   constructor.
@@ -59,18 +74,18 @@ profile matrices.
 
 ## Trace Firefox
 
-1. Import-tree discovers `modules/firefox.nix`.
+1. Import-tree discovers `modules/programs/firefox.nix`.
 2. It contributes `programs.firefox.enable = true` to `nixos.workstation`.
 3. `modules/hosts/hxtn/hxtn.nix` selects `config.nixos.workstation`.
 4. NixOS evaluates the selected modules and enables Firefox on `hxtn`.
 
-Zen follows the user-configuration route: `modules/zen.nix` contributes to
+Zen follows the user-configuration route: `modules/programs/zen.nix` contributes to
 `home.workstation`; `core/nixos.nix` and `core/darwin.nix` connect their workstation
 profiles to that Home Manager profile. All three current hosts select workstation.
 
 A feature file owns its installation, settings, and dependencies, including Homebrew
 casks, App Store installs, and required taps. Programs with only an installation
-declaration still have their own file. `modules/homebrew.nix` owns shared Homebrew
+declaration still have their own file. `modules/core/homebrew.nix` owns shared Homebrew
 behavior. A profile states which group receives each feature. A host owns machine-specific values, such as the RØDECaster identifiers,
 Logitech keyboard mapping, and network interface name. Moving files between directories
 does not change their profile membership.

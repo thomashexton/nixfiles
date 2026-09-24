@@ -11,7 +11,7 @@
 
       xdg.configFile."zed/settings.json" = {
         force = true;
-        source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/nixfiles/modules/zed/settings.json";
+        source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/nixfiles/modules/programs/zed/settings.json";
       };
     };
 }
