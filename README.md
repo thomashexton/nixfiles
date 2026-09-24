@@ -35,7 +35,6 @@ modules/
   nixos.nix            # NixOS profile wiring and foundations
   darwin.nix           # macOS profile wiring and foundations
   home.nix             # Shared Home Manager foundations
-  formatter.nix
   unstable-overlay.nix
   features/            # Reusable capabilities, installations, and settings
   hosts/               # Machine selection, hardware, and device features

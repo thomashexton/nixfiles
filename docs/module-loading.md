@@ -12,7 +12,7 @@ one import hierarchy makes the configuration harder to trace.
 ```mermaid
 flowchart LR
     Flake["flake.nix"] --> ImportTree["import-tree ./modules"]
-    ImportTree --> Core["profile wiring and formatter"]
+    ImportTree --> Core["profile wiring"]
     ImportTree --> Features["feature modules"]
     ImportTree --> Hosts["host constructors"]
 ```
