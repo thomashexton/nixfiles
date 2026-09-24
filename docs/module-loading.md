@@ -1,88 +1,50 @@
-# Module loading and composition
+# How the configuration loads
 
-This repository has separate discovery and selection graphs. Treating them as
-one import hierarchy makes the configuration harder to trace.
+A **host** is a computer, such as `hxtn`.
+A **module** is a Nix file that supplies configuration.
+A **profile** is a named group of settings, such as `nixos.workstation`.
+A **feature** is software or a function, such as Firefox or audio.
 
-## Discovery
+## Load files, then select profiles
 
-`flake.nix` calls `flake-parts.lib.mkFlake` with the result of
-`import-tree ./modules`. Import-tree discovers every `.nix` file below
-`modules/` and supplies them as peer flake-parts modules.
+[flake.nix](../flake.nix) uses `import-tree` to load all `.nix` files under `modules/`.
+Each file uses the same module format. No filename needs an underscore prefix.
 
-```mermaid
-flowchart LR
-    Flake["flake.nix"] --> ImportTree["import-tree ./modules"]
-    ImportTree --> Core["profile wiring"]
-    ImportTree --> Features["feature modules"]
-    ImportTree --> Hosts["host constructors"]
-```
+Loading a file does not install its software on all hosts.
+Feature modules add settings to profiles. Each host selects the profiles it needs.
+The folder name does not select the host.
 
-File location does not select a host or impose evaluation order. Profile wiring,
-features, and host constructors are discovered together. Every Nix file in this
-tree uses the same top-level module format; no underscore prefixes are needed.
+[modules/options.nix](../modules/options.nix) defines the shared profile names.
+Profiles do not include other profiles because their names are similar.
+For example, `darwin.personal` does not automatically include `darwin.base`.
 
-Shared mouse settings in `modules/features/mouse.nix` contribute to
-`nixos.workstation`. The audio, keyboard, and Swiftpoint files under
-`modules/hosts/hxtn/` contribute to the host-local `nixos.hxtn` profile, declared
-and selected in `hxtn.nix`.
+## Follow Firefox to hxtn
 
-`modules/hosts/hxtn/hardware.nix` wraps generated NixOS hardware settings in a
-`nixos.hxtn` contribution, so it loads like every other file. When regenerating
-hardware settings, replace the inner NixOS module and preserve that wrapper.
+1. Open [firefox.nix](../modules/features/firefox.nix).
+   It sets `nixos.workstation.programs.firefox.enable = true`.
+2. Open [hxtn.nix](../modules/hosts/hxtn/hxtn.nix).
+   Its `modules` list includes `config.nixos.workstation`.
+3. Run `just validate hxtn` to build the configuration without applying it.
+4. Run `just switch` on hxtn to apply the configuration.
 
-## Selection
+## Follow user settings
 
-`modules/options.nix` declares the permitted `darwin.*`, `nixos.*`, and
-`home.*` deferred-module profiles. Feature modules merge configuration into
-those profiles. Host constructors select system profiles, and the selected
-system profiles import the Home Manager profiles they require.
+Home Manager controls user settings and user packages.
 
-```mermaid
-flowchart LR
-    Features["feature contributions"] --> Profiles["deferred profiles"]
-    Profiles --> System["selected darwin.* or nixos.* profiles"]
-    System --> Home["imported home.* profiles"]
-    System --> Host["darwinSystem or nixosSystem"]
-    Home --> Host
-```
+[zen.nix](../modules/features/zen.nix) adds Zen to `home.workstation`.
+[modules/nixos.nix](../modules/nixos.nix) includes `home.workstation` in `nixos.workstation` through Home Manager.
+Thus, hxtn receives Zen when it selects `nixos.workstation`.
+[modules/darwin.nix](../modules/darwin.nix) makes the same connection for macOS.
 
-Hosts never select `home.*` profiles directly. Profile names are independent
-labels rather than an inheritance hierarchy: selecting `darwin.personal`, for
-example, does not implicitly select `darwin.base`.
+## Select a file to change
 
-## Placing changes
+- Put shared features in `modules/features/`. Keep each program's installation and settings together.
+- Put settings for one host in `modules/hosts/<host>/`.
+- Change a host's profile list in its host file, such as `hosts/hxtn/hxtn.nix`.
+- Keep shared profile definitions in `modules/options.nix`.
 
-- Add reusable application or service behavior to a feature module under
-  `modules/features/`, then contribute it to the profiles that need it.
-- Keep reusable capabilities together in `modules/features/`; profile declarations
-  and platform wiring live directly under `modules/`.
-- Change a host's selected capabilities in its file under `modules/hosts/`.
-- Keep machine identity, boot, hardware, and state-version values in the host
-  constructor.
-- Declare a new profile in `modules/options.nix` only for a capability that
-  hosts must be able to select independently.
+The hardware, audio, keyboard, and Swiftpoint files for hxtn add settings to `nixos.hxtn`.
+[hxtn.nix](../modules/hosts/hxtn/hxtn.nix) defines and selects that profile.
 
-The configuration files are the source of truth for the current profile and
-host membership; this document intentionally does not duplicate exhaustive
-profile matrices.
-
-## Trace Firefox
-
-1. Import-tree discovers `modules/features/firefox.nix`.
-2. It contributes `programs.firefox.enable = true` to `nixos.workstation`.
-3. `modules/hosts/hxtn/hxtn.nix` selects `config.nixos.workstation`.
-4. NixOS evaluates the selected modules and enables Firefox on `hxtn`.
-
-Zen follows the user-configuration route: `modules/features/zen.nix` contributes to
-`home.workstation`; `nixos.nix` and `darwin.nix` connect their workstation
-profiles to that Home Manager profile. All three current hosts select workstation.
-
-A feature file owns its installation, settings, and dependencies, including Homebrew
-casks, App Store installs, and required taps. Programs with only an installation
-declaration still have their own file. `modules/features/homebrew.nix` owns shared Homebrew
-behavior. A profile states which group receives each feature. A host owns machine-specific values, such as the RØDECaster identifiers,
-Logitech keyboard mapping, and network interface name. Moving files between directories
-does not change their profile membership.
-
-Hyprland contributes the compositor configuration; browser and NetworkManager setup
-come from the workstation profile. Select both when using that desktop on a host.
+[hardware.nix](../modules/hosts/hxtn/hardware.nix) contains generated hardware settings inside a `nixos.hxtn` module.
+If you generate new hardware settings, replace the inner settings. Keep the outer `nixos.hxtn` module.
