@@ -1,5 +1,5 @@
 {
-  darwin.base.homebrew = {
+  darwin.workstation.homebrew = {
     taps = [ "deskflow/tap" ];
     casks = [ "deskflow" ];
   };
@@ -40,7 +40,6 @@
       ];
 
       networking.firewall.allowedTCPPorts = [ 24800 ];
-      networking.interfaces.enp14s0.wakeOnLan.enable = true;
 
       # Keep the Deskflow server reachable when unattended.
       systemd.targets.sleep.enable = false;

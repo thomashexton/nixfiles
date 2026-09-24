@@ -4,13 +4,13 @@ let
   personalConfig = builtins.readFile ./personal.toml;
 in
 {
-  darwin.base.environment.etc."codex/config.toml".text = builtins.readFile ./config.toml;
+  darwin.workstation.environment.etc."codex/config.toml".text = builtins.readFile ./config.toml;
   darwin.personal.environment.etc."codex/config.toml".text = lib.mkAfter personalConfig;
 
-  nixos.base.environment.etc."codex/config.toml".text = builtins.readFile ./config.toml;
+  nixos.workstation.environment.etc."codex/config.toml".text = builtins.readFile ./config.toml;
   nixos.personal.environment.etc."codex/config.toml".text = lib.mkAfter personalConfig;
 
-  home.base =
+  home.workstation =
     { pkgs, ... }:
     {
       home.packages = [

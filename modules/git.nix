@@ -2,7 +2,10 @@
   darwin.workstation =
     { pkgs, ... }:
     {
-      environment.systemPackages = [ pkgs.git ];
+      environment.systemPackages = [
+        pkgs.git
+        pkgs.difftastic
+      ];
     };
 
   nixos.workstation =
@@ -11,7 +14,7 @@
       environment.systemPackages = [ pkgs.git ];
     };
 
-  home.personal = {
+  home.personal = { pkgs, ... }: {
     programs.git = {
       enable = true;
       lfs.enable = true;
@@ -39,7 +42,7 @@
 
         push.autoSetupRemote = true;
 
-        diff.external = "difft";
+        diff.external = "${pkgs.difftastic}/bin/difft";
 
         pager.branch = false;
 

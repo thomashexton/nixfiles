@@ -1,11 +1,12 @@
 {
-  darwin.base.home-manager.users.thomashexton = {
+  home.darwin = {
     programs.aerospace = {
       enable = true;
       launchd.enable = true;
       settings = {
         enable-normalization-flatten-containers = true;
         enable-normalization-opposite-orientation-for-nested-containers = true;
+        automatically-unhide-macos-hidden-apps = true;
         accordion-padding = 360;
         default-root-container-layout = "tiles";
         default-root-container-orientation = "auto";
@@ -21,7 +22,7 @@
           "7" = "secondary";
           "8" = "secondary";
           "9" = "secondary";
-          "0" = "secondary";
+          "0" = "main";
         };
 
         gaps = {
@@ -116,61 +117,46 @@
           };
         };
 
-        on-window-detected = [
-          {
-            "if".app-id = "com.1password.1password";
-            run = [ "layout floating" ];
-          }
-          {
-            "if".app-id = "us.zoom.xos";
-            run = [ "layout floating" ];
-          }
-          {
-            "if".app-id = "org.chromium.Chromium";
-            run = [ "layout floating" ];
-          }
-          {
-            "if".app-id = "com.wulkano.kap";
-            run = [ "layout floating" ];
-          }
-          {
-            "if".app-id = "net.battle.app";
-            run = [ "layout floating" ];
-          }
-          {
-            "if".app-id = "com.blizzard.worldofwarcraft";
-            run = [ "layout floating" ];
-          }
-          {
-            "if".app-id = "com.markvapps.metadatics";
-            run = [ "layout floating" ];
-          }
-          {
-            "if".app-id = "com.Illustrate.dBpoweramp-Music-Converter";
-            run = [ "layout floating" ];
-          }
-          {
-            "if" = {
-              app-id = "company.thebrowser.Browser";
-              during-aerospace-startup = true;
+        on-window-detected =
+          let
+            startup =
+              { id, workspace }:
+              {
+                "if" = {
+                  app-id = id;
+                  during-aerospace-startup = true;
+                };
+                run = [ "move-node-to-workspace ${workspace}" ];
+              };
+            float = cond: {
+              "if" = cond;
+              run = [ "layout floating" ];
             };
-            run = [ "move-node-to-workspace 1" ];
-          }
-          {
-            "if" = {
-              app-id = "org.alacritty";
-              during-aerospace-startup = true;
-            };
-            run = [ "move-node-to-workspace 4" ];
-          }
-          {
-            "if" = {
-              app-id = "com.todesktop.230313mzl4w4u92";
-              during-aerospace-startup = true;
-            };
-            run = [ "move-node-to-workspace 5" ];
-          }
-        ];
+          in
+          map startup [
+            {
+              id = "company.thebrowser.Browser";
+              workspace = "2";
+            }
+            {
+              id = "org.alacritty";
+              workspace = "4";
+            }
+            {
+              id = "com.mitchellh.ghostty";
+              workspace = "4";
+            }
+          ]
+          ++ map float [
+            { app-id = "com.1password.1password"; }
+            { app-id = "us.zoom.xos"; }
+            { app-id = "com.markvapps.metadatics"; }
+            { app-id = "com.Illustrate.dBpoweramp-Music-Converter"; }
+            {
+              app-id = "md.obsidian";
+              window-title-regex-substring = "^Settings - ";
+            }
+          ];
       };
     };
   };

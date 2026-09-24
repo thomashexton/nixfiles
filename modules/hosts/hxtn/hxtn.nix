@@ -9,13 +9,18 @@
       config.nixos.plasma
       config.nixos.personal
       config.nixos.gaming
+      ./_swiftpoint.nix
       config.nixos.deskflowServer
       config.nixos.remoteAccess
+      ./_audio.nix
+      ./_keyboard.nix
       ./_hardware-configuration.nix
       (
         { pkgs, ... }:
         {
           networking.hostName = "hxtn";
+          networking.interfaces.enp14s0.wakeOnLan.enable = true;
+          services.avahi.allowInterfaces = [ "enp14s0" ];
           time.timeZone = "Australia/Sydney";
           i18n.defaultLocale = "en_AU.UTF-8";
 

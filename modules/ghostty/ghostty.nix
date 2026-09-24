@@ -1,5 +1,5 @@
 {
-  home.base =
+  home.workstation =
     { config, ... }:
     {
       xdg.configFile."ghostty/config" = {

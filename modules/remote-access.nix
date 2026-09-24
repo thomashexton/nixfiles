@@ -2,7 +2,6 @@
   nixos.remoteAccess = {
     services.avahi = {
       enable = true;
-      allowInterfaces = [ "enp14s0" ];
       # IPv6 address changes caused mDNS hostname conflicts during boot.
       ipv6 = false;
       nssmdns4 = true;

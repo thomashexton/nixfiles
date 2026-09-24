@@ -50,8 +50,6 @@ in
         };
       };
 
-      networking.networkmanager.enable = true;
-      programs.firefox.enable = true;
       security.polkit.enable = true;
 
       environment.systemPackages = with pkgs; [
@@ -74,10 +72,6 @@ in
       xdphExecutable = "${xdph}/libexec/.xdg-desktop-portal-hyprland-wrapped";
     in
     {
-      home.packages = [
-        inputs.zen-browser.packages.${system}.twilight
-      ];
-
       # Avoid a second Home Manager package pair; NixOS selects the matched pair above.
       wayland.windowManager.hyprland = {
         enable = true;

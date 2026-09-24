@@ -1,9 +1,8 @@
 {
-  darwin.base =
+  darwin.workstation =
     { pkgs, ... }:
     {
       environment.systemPackages = with pkgs; [
-        difftastic
         fd
         fzf
         gh

@@ -29,7 +29,13 @@ in
       home-manager.users.thomashexton.imports = [ baseHome ];
     };
 
-  nixos.workstation.home-manager.users.thomashexton.imports = [ config.home.workstation ];
+  nixos.workstation = {
+    imports = [ ./_mouse.nix ];
+    networking.networkmanager.enable = true;
+    # Support generic Linux binaries downloaded by tools such as editor extensions.
+    programs.nix-ld.enable = true;
+    home-manager.users.thomashexton.imports = [ config.home.workstation ];
+  };
 
   nixos.personal.home-manager.users.thomashexton.imports = [ config.home.personal ];
 

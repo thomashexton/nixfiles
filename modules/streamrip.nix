@@ -1,7 +1,7 @@
 {
-  darwin.personal.home-manager.users.thomashexton =
-    { pkgs, ... }:
-    {
+  home.personal =
+    { lib, pkgs, ... }:
+    lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
       home.packages = [ pkgs.unstable.streamrip ];
     };
 }

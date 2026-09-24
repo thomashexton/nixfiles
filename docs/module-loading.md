@@ -19,9 +19,9 @@ flowchart LR
 ```
 
 File location does not select a host or impose evaluation order. Core modules,
-features, and host constructors are discovered together. The generated
-`modules/hosts/hxtn/_hardware-configuration.nix` is skipped by import-tree and
-imported explicitly by the `hxtn` host constructor.
+features, and host constructors are discovered together. Host-local files such as
+`modules/hosts/hxtn/_hardware-configuration.nix` and `_audio.nix` are skipped by
+import-tree and imported explicitly by the `hxtn` host constructor.
 
 ## Selection
 
@@ -56,3 +56,24 @@ example, does not implicitly select `darwin.base`.
 The configuration files are the source of truth for the current profile and
 host membership; this document intentionally does not duplicate exhaustive
 profile matrices.
+
+## Trace Firefox
+
+1. Import-tree discovers `modules/firefox.nix`.
+2. It contributes `programs.firefox.enable = true` to `nixos.workstation`.
+3. `modules/hosts/hxtn/hxtn.nix` selects `config.nixos.workstation`.
+4. NixOS evaluates the selected modules and enables Firefox on `hxtn`.
+
+Zen follows the user-configuration route: `modules/zen.nix` contributes to
+`home.workstation`; `core/nixos.nix` and `core/darwin.nix` connect their workstation
+profiles to that Home Manager profile. All three current hosts select workstation.
+
+A feature file owns its installation, settings, and dependencies, including Homebrew
+casks, App Store installs, and required taps. Programs with only an installation
+declaration still have their own file. `modules/homebrew.nix` owns shared Homebrew
+behavior. A profile states which group receives each feature. A host owns machine-specific values, such as the RØDECaster identifiers,
+Logitech keyboard mapping, and network interface name. Moving files between directories
+does not change their profile membership.
+
+Hyprland contributes the compositor configuration; browser and NetworkManager setup
+come from the workstation profile. Select both when using that desktop on a host.

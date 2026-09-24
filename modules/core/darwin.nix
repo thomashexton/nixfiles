@@ -20,13 +20,13 @@
       home-manager.useGlobalPkgs = true;
       home-manager.useUserPackages = true;
       home-manager.backupFileExtension = "pre-nix";
-      home-manager.users.thomashexton.imports = [
-        config.home.base
-        config.home.darwin
-      ];
+      home-manager.users.thomashexton.imports = [ config.home.base ];
     };
 
   darwin.personal.home-manager.users.thomashexton.imports = [ config.home.personal ];
 
-  darwin.workstation.home-manager.users.thomashexton.imports = [ config.home.workstation ];
+  darwin.workstation.home-manager.users.thomashexton.imports = [
+    config.home.workstation
+    config.home.darwin
+  ];
 }

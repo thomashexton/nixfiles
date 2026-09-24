@@ -23,13 +23,26 @@ selected by any host.
   to the profiles declared in `modules/core/options.nix`.
 - Files under `modules/hosts/` construct host outputs by selecting system
   profiles. Those system profiles import the required Home Manager profiles.
-- `_hardware-configuration.nix` is the deliberate exception to automatic
-  loading and is imported directly by the `hxtn` host module.
+- Host-local files beginning with `_` are imported explicitly by their host.
+  For `hxtn`, these contain hardware, audio tuning, keyboard mapping, and Swiftpoint.
 
 Put reusable behavior in a feature module and assign it to the narrowest
 existing profile that needs it. Keep host identity, state versions, boot
 configuration, and hardware-specific values in the host module. Add a profile
 only when it represents a capability that hosts need to select independently.
+
+Profile membership lives inside feature files, not in their filenames or folders:
+`firefox.nix` contributes to `nixos.workstation`, and `hxtn` selects that profile.
+There is no catch-all `workstation.nix`. Small platform settings such as NetworkManager
+and nix-ld live in `core/nixos.nix`; they do not need separate feature files.
+Each program owns its installation and settings in its feature file, including
+Homebrew casks, App Store installs, and required taps. A file containing only an
+installation declaration is fine. `homebrew.nix` owns shared Homebrew behavior.
+
+- `base`: system/user foundations, Nix, shells, and package-manager wiring.
+- `workstation`: interactive applications and shared desktop capabilities.
+- `personal`: additional applications and preferences excluded from the work MacBook.
+- `home.darwin`: macOS-specific user configuration, imported by Darwin workstations.
 
 See [Module loading and composition](docs/module-loading.md) for the distinction
 between automatic file discovery and profile selection.
@@ -47,6 +60,25 @@ just validate hxtn       # build a NixOS host without activating it
 just validate mac-mini   # build a nix-darwin host without activating it
 just switch              # activate the configuration for the current host
 ```
+
+To update package versions on `hxtn`, run these from its `~/nixfiles` checkout:
+
+```console
+nix flake update nixpkgs nixpkgs-unstable  # refresh the two package collections
+just validate hxtn                       # build without activating
+just switch                             # activate; prompts for sudo
+```
+
+`flake.nix` selects the sources/branches; `flake.lock` records their exact revisions.
+Updating the lock file does not change the running system. Switching without updating
+uses the already locked versions. `just update` refreshes all inputs, including Home
+Manager and gaming/browser inputs; explicitly pinned commit references stay pinned.
+Commit and sync the updated lock file to keep the machines using the same revisions.
+Restart applications after upgrading them; a new kernel requires a reboot.
+
+Steam-managed games and official Proton versions update through Steam. GE-Proton in
+`programs.steam.extraCompatPackages` updates through Nix. Custom compatibility tools
+manually installed in Steam's `compatibilitytools.d` are outside this update process.
 
 On a new Mac, install Nix before cloning this repository. The first activation
 must bootstrap nix-darwin because `darwin-rebuild` is not yet installed:

@@ -11,7 +11,7 @@
       environment.systemPackages = [ pkgs.alacritty ];
     };
 
-  home.base =
+  home.workstation =
     { config, pkgs, ... }:
     {
       xdg.configFile."alacritty/alacritty.toml" = {
