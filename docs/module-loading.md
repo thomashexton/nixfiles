@@ -7,8 +7,7 @@ one import hierarchy makes the configuration harder to trace.
 
 `flake.nix` calls `flake-parts.lib.mkFlake` with the result of
 `import-tree ./modules`. Import-tree discovers every `.nix` file below
-`modules/`, except paths containing `/_`, and supplies them as peer flake-parts
-modules.
+`modules/` and supplies them as peer flake-parts modules.
 
 ```mermaid
 flowchart LR
@@ -19,22 +18,17 @@ flowchart LR
 ```
 
 File location does not select a host or impose evaluation order. Core modules,
-features, and host constructors are discovered together. Host-local files such as
-`modules/hosts/hxtn/_hardware-configuration.nix` and `_audio.nix` are skipped by
-import-tree and imported explicitly by the `hxtn` host constructor.
+features, and host constructors are discovered together. Every Nix file in this
+tree uses the same top-level module format; no underscore prefixes are needed.
 
-## When to use an underscore
+Shared mouse settings in `modules/desktop/mouse.nix` contribute to
+`nixos.workstation`. The audio, keyboard, and Swiftpoint files under
+`modules/hosts/hxtn/` contribute to the host-local `nixos.hxtn` profile, declared
+and selected in `hxtn.nix`.
 
-Use a normal filename for a top-level feature module, for example
-`programs/firefox.nix`, which contributes to `nixos.workstation`.
-Use `_` for a helper that must be imported explicitly into another module layer.
-For example, `core/_mouse.nix` directly sets `services.libinput` and is imported
-inside `nixos.workstation` in `core/nixos.nix`. Loading it automatically at the
-flake-parts layer would put NixOS options in the wrong module system.
-
-The underscore is an import-tree convention, not Nix syntax, and does not mean
-new, private, disabled, or host-specific. A helper only takes effect when its
-explicit importer is selected. Non-Nix assets such as JSON need no underscore.
+Generated hardware configuration is an ordinary NixOS module. It lives outside
+this tree in `hardware/hxtn.nix` and is explicitly imported by the host, leaving
+its generated contents intact.
 
 ## Selection
 

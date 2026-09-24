@@ -30,7 +30,6 @@ in
     };
 
   nixos.workstation = {
-    imports = [ ./_mouse.nix ];
     networking.networkmanager.enable = true;
     # Support generic Linux binaries downloaded by tools such as editor extensions.
     programs.nix-ld.enable = true;

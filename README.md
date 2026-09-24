@@ -17,14 +17,15 @@ selected by any host.
 
 - `flake.nix` declares inputs and passes `modules/` to flake-parts through
   import-tree.
-- Every `.nix` file under `modules/` is loaded as a peer flake-parts module,
-  except paths containing `/_`.
+- Every `.nix` file under `modules/` is loaded as a peer flake-parts module.
 - Feature modules contribute NixOS, nix-darwin, or Home Manager configuration
   to the profiles declared in `modules/core/options.nix`.
 - Files under `modules/hosts/` construct host outputs by selecting system
   profiles. Those system profiles import the required Home Manager profiles.
-- Host-local files beginning with `_` are imported explicitly by their host.
-  For `hxtn`, these contain hardware, audio tuning, keyboard mapping, and Swiftpoint.
+- Host-local feature files contribute to `nixos.hxtn`, declared and selected
+  in `modules/hosts/hxtn/hxtn.nix`.
+- Generated hardware configuration lives outside the discovery tree in
+  `hardware/hxtn.nix` and is explicitly imported by the host.
 
 The folders organise responsibilities; they do not select profiles:
 
@@ -33,7 +34,7 @@ modules/
   core/       # Platform foundations, package managers, remote access, formatter
   programs/   # Applications and command-line tools, with their configuration
   desktop/    # Desktop environments, input, audio, graphics, fonts, gaming
-  hosts/      # Machine identity, profile selection, and hardware helpers
+  hosts/      # Machine identity, profile selection, and device features
 ```
 
 Put reusable behavior in a feature module and assign it to the narrowest

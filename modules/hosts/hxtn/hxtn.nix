@@ -1,7 +1,18 @@
-{ config, inputs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  ...
+}:
 
 {
-  flake.nixosConfigurations.hxtn = inputs.nixpkgs.lib.nixosSystem {
+  options.nixos.hxtn = lib.mkOption {
+    type = lib.types.deferredModule;
+    default = { };
+    description = "Device configuration specific to hxtn.";
+  };
+
+  config.flake.nixosConfigurations.hxtn = inputs.nixpkgs.lib.nixosSystem {
     system = "x86_64-linux";
     modules = [
       config.nixos.base
@@ -9,12 +20,10 @@
       config.nixos.plasma
       config.nixos.personal
       config.nixos.gaming
-      ./_swiftpoint.nix
       config.nixos.deskflowServer
       config.nixos.remoteAccess
-      ./_audio.nix
-      ./_keyboard.nix
-      ./_hardware-configuration.nix
+      config.nixos.hxtn
+      ../../../hardware/hxtn.nix
       (
         { pkgs, ... }:
         {
