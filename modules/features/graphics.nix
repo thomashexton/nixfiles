@@ -2,7 +2,7 @@
   nixos.workstation =
     { pkgs, ... }:
     {
-      services.lact.enable = true;
+      services.lact.enable = false;
 
       environment.systemPackages = with pkgs; [
         mesa-demos
