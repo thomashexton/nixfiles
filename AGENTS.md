@@ -11,3 +11,7 @@
   Before removal, verify the packaged greeter calls
   `setQuitOnLastWindowClosed(false)`, then verify boot and monitor reconnection
   on hxtn. See README.md, Operational constraints.
+
+- Work directly on the existing primary branch (`main` in this repository).
+  Do not create feature branches unless explicitly requested. Use NixOS
+  generations for system rollback.
