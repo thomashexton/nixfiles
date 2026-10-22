@@ -1,4 +1,4 @@
-{ inputs, config, ... }:
+{ config, ... }:
 
 let
   baseHome = config.home.base;
@@ -7,8 +7,6 @@ in
   nixos.base =
     { config, ... }:
     {
-      imports = [ inputs.home-manager.nixosModules.home-manager ];
-
       nixpkgs.config.allowUnfree = true;
       nix.settings.experimental-features = [
         "nix-command"

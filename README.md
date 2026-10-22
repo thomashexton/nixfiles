@@ -10,8 +10,9 @@ NixOS and nix-darwin host configurations managed with flakes and Home Manager.
 | `mac-mini` | `aarch64-darwin` | `darwin.base`, `darwin.workstation`, `darwin.personal` |
 | `macbook-pro` | `aarch64-darwin` | `darwin.base`, `darwin.workstation` |
 
-`hxtn` currently uses Plasma. A Hyprland profile is available but is not
-selected by any host.
+`hxtn` uses Plasma and the `nixos-unstable` branch through its own
+`nixpkgs-hxtn` and `home-manager-hxtn` inputs. The Macs keep their existing
+stable inputs. A Hyprland profile is available but no host selects it.
 
 ## Architecture
 
@@ -78,17 +79,18 @@ just switch              # activate the configuration for the current host
 To update package versions on `hxtn`, run these from its `~/nixfiles` checkout:
 
 ```console
-nix flake update nixpkgs nixpkgs-unstable  # refresh the two package collections
-just validate hxtn                       # build without activating
-just switch                             # activate; prompts for sudo
+nix flake update nixpkgs-hxtn home-manager-hxtn
+just validate hxtn  # build without activation
+just switch         # activate; prompts for sudo
 ```
 
 `flake.nix` selects the sources/branches; `flake.lock` records their exact revisions.
 Updating the lock file does not change the running system. Switching without updating
-uses the already locked versions. `just update` refreshes all inputs, including Home
-Manager and gaming/browser inputs; explicitly pinned commit references stay pinned.
-Commit and sync the updated lock file to keep the machines using the same revisions.
-Restart applications after upgrading them; a new kernel requires a reboot.
+uses the locked versions. The command above updates only the hxtn package inputs.
+`nix flake update nix-citizen` updates its Star Citizen integration separately.
+`just update` refreshes all inputs, including the Mac inputs. Explicit commit pins stay pinned.
+Commit and sync the updated lock file to preserve these revisions.
+After a desktop upgrade, reboot to start the new KWin and portal services.
 
 Steam-managed games and official Proton versions update through Steam. GE-Proton in
 `programs.steam.extraCompatPackages` updates through Nix. Custom compatibility tools
@@ -127,11 +129,25 @@ must call `setQuitOnLastWindowClosed(false)`. Confirm this in the packaged
 source or applied patches, then verify boot and monitor reconnection on hxtn.
 Updating `flake.lock` or seeing the upstream PR marked merged is not sufficient.
 
+The kernel package override also sets `DEPMOD=true` for Star Citizen's v4l2loopback module.
+This avoids a metadata collision before NixOS generates the combined module metadata.
+Remove this workaround after the pinned package builds without duplicate depmod files.
+
 Deskflow's application settings and generated server layout are intentionally
 mutable tracked files under `modules/features/deskflow/`. TLS keys, certificates, and
-trusted fingerprints remain untracked runtime state. On Wayland, Deskflow still
-requires `wl-clipboard`; remove that package and its `wlClipboard` setting once
-Deskflow uses portal clipboard support.
+trusted fingerprints remain untracked runtime state.
+
+Deskflow 1.27 supports persistent InputCapture permission through the desktop portal.
+The hxtn package uses libportal 0.11 with Plasma 6.8 and xdg-desktop-portal 1.22.1.
+The feature module overrides libportal until nixpkgs provides version 0.11 or later.
+Deskflow keeps the portal restore token in its untracked state file.
+
+After activation, reboot into the new desktop. Approve the first Deskflow capture request.
+If the dialog offers a remember choice, select it. Restart Deskflow to verify that the permission persists.
+Permission persistence still needs this runtime check on hxtn.
+
+On Wayland, Deskflow keeps `wl-clipboard` for its current clipboard configuration.
+After portal clipboard support works on hxtn, remove the package and its `wlClipboard` setting.
 
 Alacritty overrides `LC_ALL` because it exports the macOS system locale into
 every shell it spawns, which SSH then forwards to hosts that lack that locale.

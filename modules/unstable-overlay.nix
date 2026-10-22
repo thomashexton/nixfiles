@@ -10,5 +10,6 @@ let
 in
 {
   darwin.base.nixpkgs.overlays = [ unstable-overlay ];
-  nixos.base.nixpkgs.overlays = [ unstable-overlay ];
+  # Linux already uses the rolling package set. Keep the alias for shared modules.
+  nixos.base.nixpkgs.overlays = [ (final: _prev: { unstable = final; }) ];
 }

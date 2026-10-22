@@ -12,9 +12,10 @@
     description = "Device configuration specific to hxtn.";
   };
 
-  config.flake.nixosConfigurations.hxtn = inputs.nixpkgs.lib.nixosSystem {
+  config.flake.nixosConfigurations.hxtn = inputs.nixpkgs-hxtn.lib.nixosSystem {
     system = "x86_64-linux";
     modules = [
+      inputs.home-manager-hxtn.nixosModules.home-manager
       config.nixos.base
       config.nixos.workstation
       config.nixos.plasma
@@ -36,7 +37,15 @@
           boot.loader.timeout = 10;
           boot.loader.efi.canTouchEfiVariables = true;
 
-          boot.kernelPackages = pkgs.linuxPackages_latest;
+          boot.kernelPackages = pkgs.linuxPackages_7_2.extend (
+            _final: prev: {
+              # NixOS generates depmod metadata after combining all modules.
+              # Skip the duplicate metadata from Star Citizen's virtual camera.
+              v4l2loopback = prev.v4l2loopback.overrideAttrs (old: {
+                makeFlags = old.makeFlags ++ [ "DEPMOD=true" ];
+              });
+            }
+          );
           boot.kernelModules = [ "ntsync" ];
           boot.initrd.kernelModules = [ "amdgpu" ];
           boot.kernel.sysctl = {
