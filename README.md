@@ -111,6 +111,22 @@ mutable files in this repository with `mkOutOfStoreSymlink`; editing either
 side changes the tracked file. Declarative files that applications do not
 rewrite remain backed by the Nix store.
 
+`hxtn` backports [SDDM #2212](https://github.com/sddm/sddm/pull/2212).
+When its last output disappears, the unpatched greeter exits with status 0.
+SDDM then stops the compositor and leaves the console visible while its service
+still reports active. The backport keeps the greeter alive so it can handle
+outputs returning. Restarting SDDM restored login on hxtn; reboot recovery with
+the backport still needs validation.
+
+Keep the SDDM package override in `modules/hosts/hxtn/hxtn.nix` and
+`modules/hosts/hxtn/hxtn-sddm-keep-greeter.patch` through refactors and input
+updates. The upstream PR is already merged, but both the stable and unstable
+packages checked on 2026-10-22 use SDDM 0.21.0 without it. Remove both local
+pieces only after the pinned package includes the fix: its greeter startup
+must call `setQuitOnLastWindowClosed(false)`. Confirm this in the packaged
+source or applied patches, then verify boot and monitor reconnection on hxtn.
+Updating `flake.lock` or seeing the upstream PR marked merged is not sufficient.
+
 Deskflow's application settings and generated server layout are intentionally
 mutable tracked files under `modules/features/deskflow/`. TLS keys, certificates, and
 trusted fingerprints remain untracked runtime state. On Wayland, Deskflow still

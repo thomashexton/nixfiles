@@ -62,6 +62,15 @@
             };
           };
 
+          # Keep until pinned SDDM includes https://github.com/sddm/sddm/pull/2212.
+          services.displayManager.sddm.package = lib.mkForce (
+            pkgs.kdePackages.sddm.override {
+              sddm-unwrapped = pkgs.kdePackages.sddm.unwrapped.overrideAttrs (old: {
+                patches = old.patches ++ [ ./hxtn-sddm-keep-greeter.patch ];
+              });
+            }
+          );
+
           users.users.thomashexton = {
             isNormalUser = true;
             extraGroups = [
