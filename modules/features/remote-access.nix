@@ -3,11 +3,13 @@
     services.avahi = {
       enable = true;
       # IPv6 address changes caused mDNS hostname conflicts during boot.
-      ipv6 = false;
       nssmdns4 = true;
-      publish = {
-        enable = true;
-        addresses = true;
+      settings = {
+        server.use-ipv6 = false;
+        publish = {
+          disable-publishing = false;
+          publish-addresses = true;
+        };
       };
       extraServiceFiles.smb = ''
         <?xml version="1.0" standalone='no'?>

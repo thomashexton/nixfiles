@@ -29,7 +29,7 @@
         {
           networking.hostName = "hxtn";
           networking.interfaces.enp14s0.wakeOnLan.enable = true;
-          services.avahi.allowInterfaces = [ "enp14s0" ];
+          services.avahi.settings.server.allow-interfaces = [ "enp14s0" ];
           time.timeZone = "Australia/Sydney";
           i18n.defaultLocale = "en_AU.UTF-8";
 
