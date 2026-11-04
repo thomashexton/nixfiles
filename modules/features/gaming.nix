@@ -10,7 +10,6 @@
         bottles
         unstable.faugus-launcher
         unstable.goverlay
-        lutris
         unstable.mangohud
         protontricks
         ryubing
