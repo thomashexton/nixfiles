@@ -6,11 +6,11 @@
       runtime = (pkgs.steam.override { extraBwrapArgs = [ "--unshare-ipc" ]; }).run-free;
       swiftpoint = pkgs.stdenvNoCC.mkDerivation {
         pname = "swiftpoint-x1";
-        version = "3.1.3.1";
+        version = "3.2.0.0";
 
         src = pkgs.fetchurl {
-          url = "https://swiftpointdrivers.blob.core.windows.net/pro/beta/linux/Swiftpoint%20X1%20Control%20Panel%203.1.3.1-4c902f5d.tar.xz";
-          hash = "sha256-XLwS5m/ArmtY1NCyrp1x40ylJt313+eR9HQ/q2myvOg=";
+          url = "https://swiftpointdrivers.blob.core.windows.net/pro/beta/linux/Swiftpoint%20X1%20Control%20Panel%203.2.0.0-b6eb6823.tar.xz";
+          hash = "sha256-M74JbfuPKT1l2gDrg/Aftx7ErmH2K33rO/duROqY3U8=";
         };
 
         nativeBuildInputs = [ pkgs.makeWrapper ];
@@ -22,8 +22,7 @@
           runHook preInstall
           mkdir -p "$out/lib/swiftpoint-x1" "$out/bin" "$out/lib/udev/rules.d"
           cp -r . "$out/lib/swiftpoint-x1/"
-          # Keep device access scoped to Swiftpoint, not every input device.
-          grep -v 'KERNEL=="event\*"' 60-Swiftpoint.rules > "$out/lib/udev/rules.d/60-swiftpoint.rules"
+          cp 60-Swiftpoint.rules "$out/lib/udev/rules.d/60-swiftpoint.rules"
           makeWrapper ${runtime}/bin/steam-run "$out/bin/swiftpoint-x1" \
             --chdir "$out/lib/swiftpoint-x1" \
             --unset QT_PLUGIN_PATH --unset QML2_IMPORT_PATH \
