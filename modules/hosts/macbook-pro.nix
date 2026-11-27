@@ -8,9 +8,9 @@
       (
         { ... }:
         {
-          networking.hostName = "macbook-pro";
-          networking.localHostName = "macbook-pro";
-          networking.computerName = "Thomas's MacBook Pro";
+          networking.hostName = "tjh-macbook-pro";
+          networking.localHostName = "tjh-macbook-pro";
+          networking.computerName = "TJH Macbook Pro";
 
           system.stateVersion = 5;
         }

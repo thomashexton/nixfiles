@@ -9,9 +9,9 @@
       (
         { ... }:
         {
-          networking.hostName = "mac-mini";
-          networking.localHostName = "mac-mini";
-          networking.computerName = "Thomas's Mac Mini";
+          networking.hostName = "tjh-mac-mini";
+          networking.localHostName = "tjh-mac-mini";
+          networking.computerName = "TJH Mac mini";
 
           system.stateVersion = 5;
         }
