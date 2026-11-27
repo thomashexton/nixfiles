@@ -30,6 +30,12 @@
           networking.hostName = "hxtn";
           networking.interfaces.enp14s0.wakeOnLan.enable = true;
           services.avahi.settings.server.allow-interfaces = [ "enp14s0" ];
+          # RODECaster Video is already on the LAN. Its USB port is a control
+          # gadget with a changing MAC, so NetworkManager must ignore it.
+          networking.networkmanager.unmanaged = [ "interface-name:enp16s0u*" ];
+          services.udev.extraRules = ''
+            SUBSYSTEM=="net", ACTION=="add|change", ENV{ID_VENDOR_ID}=="19f7", ENV{ID_MODEL_ID}=="006d", ENV{NM_UNMANAGED}="1"
+          '';
           time.timeZone = "Australia/Sydney";
           i18n.defaultLocale = "en_AU.UTF-8";
 
@@ -46,6 +52,17 @@
               });
             }
           );
+          # amdgpu advertises RGBA8888 (RA24) and then rejects it. KWin picks it
+          # at random and the HDMI modeset fails. Drop it from the plane lists
+          # until the driver actually accepts the format.
+          # https://gitlab.freedesktop.org/drm/amd/-/work_items/5339
+          boot.kernelPatches = [
+            {
+              name = "amdgpu-drop-unsupported-ra24";
+              patch = ./ra24-fix.patch;
+            }
+          ];
+
           boot.kernelModules = [ "ntsync" ];
           boot.initrd.kernelModules = [ "amdgpu" ];
           boot.kernel.sysctl = {
