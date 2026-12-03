@@ -45,10 +45,10 @@
             "alt-j" = "focus down";
             "alt-k" = "focus up";
             "alt-l" = "focus right";
-            "alt-shift-h" = "move left";
-            "alt-shift-j" = "move down";
-            "alt-shift-k" = "move up";
-            "alt-shift-l" = "move right";
+            "alt-ctrl-h" = "move left";
+            "alt-ctrl-j" = "move down";
+            "alt-ctrl-k" = "move up";
+            "alt-ctrl-l" = "move right";
             "alt-1" = "workspace 1";
             "alt-2" = "workspace 2";
             "alt-3" = "workspace 3";
@@ -59,20 +59,20 @@
             "alt-8" = "workspace 8";
             "alt-9" = "workspace 9";
             "alt-0" = "workspace 0";
-            "alt-shift-1" = "move-node-to-workspace 1";
-            "alt-shift-2" = "move-node-to-workspace 2";
-            "alt-shift-3" = "move-node-to-workspace 3";
-            "alt-shift-4" = "move-node-to-workspace 4";
-            "alt-shift-5" = "move-node-to-workspace 5";
-            "alt-shift-6" = "move-node-to-workspace 6";
-            "alt-shift-7" = "move-node-to-workspace 7";
-            "alt-shift-8" = "move-node-to-workspace 8";
-            "alt-shift-9" = "move-node-to-workspace 9";
-            "alt-shift-0" = "move-node-to-workspace 0";
+            "alt-ctrl-1" = "move-node-to-workspace 1";
+            "alt-ctrl-2" = "move-node-to-workspace 2";
+            "alt-ctrl-3" = "move-node-to-workspace 3";
+            "alt-ctrl-4" = "move-node-to-workspace 4";
+            "alt-ctrl-5" = "move-node-to-workspace 5";
+            "alt-ctrl-6" = "move-node-to-workspace 6";
+            "alt-ctrl-7" = "move-node-to-workspace 7";
+            "alt-ctrl-8" = "move-node-to-workspace 8";
+            "alt-ctrl-9" = "move-node-to-workspace 9";
+            "alt-ctrl-0" = "move-node-to-workspace 0";
             "alt-tab" = "workspace-back-and-forth";
-            "alt-shift-tab" = "move-workspace-to-monitor --wrap-around next";
-            "alt-shift-r" = "mode resize";
-            "alt-shift-comma" = "mode service";
+            "alt-ctrl-tab" = "move-workspace-to-monitor --wrap-around next";
+            "alt-ctrl-r" = "mode resize";
+            "alt-ctrl-comma" = "mode service";
           };
 
           resize.binding = {
@@ -98,19 +98,19 @@
               "layout floating tiling"
               "mode main"
             ];
-            "alt-shift-h" = [
+            "alt-ctrl-h" = [
               "join-with left"
               "mode main"
             ];
-            "alt-shift-j" = [
+            "alt-ctrl-j" = [
               "join-with down"
               "mode main"
             ];
-            "alt-shift-k" = [
+            "alt-ctrl-k" = [
               "join-with up"
               "mode main"
             ];
-            "alt-shift-l" = [
+            "alt-ctrl-l" = [
               "join-with right"
               "mode main"
             ];
